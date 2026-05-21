@@ -1,0 +1,142 @@
+# Hapa Lore Node
+
+Hapa Lore Node is a local-first lore, canon, and memory service for the Hapa.ai ecosystem. It stores human-readable Markdown lore files and mirrors them into a SQLite-backed FastAPI API for search, retrieval, and new lore capture.
+
+This repository is part of the local Hapa node workspace at `/Users/calderwong/Desktop/hapa-lore-node`. The global wiki page for this node is `[[Nodes/Existing/hapa-lore-node]]` in `/Users/calderwong/Desktop/Hapa_Worldbuilding_Wiki`.
+
+## Verified repository facts
+
+Verified by source inspection on 2026-05-21:
+
+- Runtime: Python FastAPI service in `hapa_lore_node/app.py`.
+- CLI: HTTP client in `hapa_lore_node/cli.py`.
+- Web UI: static HTML/JS at `web/index.html`, served by `GET /` when present.
+- Data inputs: Markdown lore under `data/lore/daily/*.md` and `data/lore/entries/*.md` with YAML frontmatter.
+- Data outputs: new lore entries are written back to Markdown under `data/lore/daily/` or `data/lore/entries/` and saved in SQLite.
+- Database path default: `./data/lore/lore.db`.
+- Default bind: `127.0.0.1:8734`.
+- Auth: bearer token for `/v1/*` endpoints. Token priority is `HAPA_LORE_NODE_TOKEN`, then `.node_token`, then generated `.node_token` with mode `600`.
+- Public endpoints: `GET /`, `GET /health`.
+- Authenticated endpoints: `GET /v1/capabilities`, `POST /v1/lore`, `GET /v1/lore/search`, `GET /v1/lore/{entry_id}`.
+- Dependencies listed in `requirements.txt`: FastAPI, Uvicorn, Pydantic, pydantic-settings, PyYAML, httpx, python-multipart. Note: `sqlite3` is listed there but is a Python standard-library module, not a pip package.
+
+## Inferred Hapa role
+
+Hapa Lore Node is the Bardic Record: the node that turns Hapa's development history, agent reflections, pilot quotes, canon decisions, and wisdom nuggets into queryable memory. It should not be treated as the only source of truth for the wider ecosystem; it is a local service and archive that cross-links with Overwatch and the global Obsidian wiki.
+
+Use it when a change, decision, or narrative pattern needs durable provenance rather than transient chat memory.
+
+## Repository structure
+
+```text
+hapa_lore_node/
+  app.py          FastAPI app, API routes, local Markdown ingestion
+  auth.py         bearer-token loading/generation
+  cli.py          HTTP CLI for health, record, and query
+  config.py       pydantic-settings defaults
+  database.py     SQLite persistence and FTS/LIKE search
+  models.py       Pydantic lore schemas
+  self_test.py    live API smoke test harness
+  __main__.py     uvicorn launcher
+web/
+  index.html      browser UI for timeline/search/recording
+data/lore/
+  daily/          daily progress Markdown records
+  entries/        canon/reflection/wisdom Markdown records
+  lore.db         generated SQLite database, ignored by git
+```
+
+## Install and run
+
+From this repository:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m hapa_lore_node
+```
+
+If `pip install -r requirements.txt` fails on `sqlite3`, remove or skip that line locally; SQLite support ships with Python.
+
+The service defaults to `http://127.0.0.1:8734`. It intentionally forces loopback unless `HAPA_LORE_NODE_ALLOW_NON_LOOPBACK=true` is set.
+
+## CLI usage
+
+The CLI talks to the running service. It reads `HAPA_LORE_NODE_URL` or defaults to `http://127.0.0.1:8734`; it reads auth from `HAPA_LORE_NODE_TOKEN` or `.node_token`.
+
+```bash
+# Public health check
+python -m hapa_lore_node.cli health
+
+# Record lore through the API
+python -m hapa_lore_node.cli record \
+  --type CANON_ENTRY \
+  --title "New Architecture Decision" \
+  --content "Decision body..." \
+  --author "agent-or-human" \
+  --tags "architecture,canon"
+
+# Query lore through the API
+python -m hapa_lore_node.cli query "authentication" --type CANON_ENTRY --limit 10
+```
+
+## API contract
+
+Public:
+
+- `GET /` — returns `web/index.html` if present.
+- `GET /health` — returns status, service name, and timestamp.
+
+Bearer-token protected:
+
+- `GET /v1/capabilities` — service metadata and capability list.
+- `POST /v1/lore` — create a lore entry and persist it to SQLite plus Markdown.
+- `GET /v1/lore/search?q=<text>&type=<LoreType>&limit=<n>` — search lore.
+- `GET /v1/lore/{entry_id}` — retrieve one lore entry.
+
+Current lore types:
+
+- `CANON_ENTRY`
+- `AGENT_REFLECTION`
+- `WISDOM_NUGGET`
+- `DAILY_PROGRESS`
+- `VOICE_OF_THE_PILOT`
+
+## Data and provenance
+
+Markdown files are the human-readable archive. SQLite is the query/runtime index. Treat generated secrets and runtime databases as local artifacts:
+
+- Do not commit `.node_token`.
+- Do not commit generated SQLite databases unless a task explicitly asks for a fixture.
+- Preserve third-party license notices from dependencies and copied assets.
+- Link significant repo-level or ecosystem changes back to the global wiki page: `[[Nodes/Existing/hapa-lore-node]]`.
+
+## Verification
+
+Cheap checks used for this documentation sweep:
+
+```bash
+python -m compileall hapa_lore_node
+python -m hapa_lore_node.cli --help
+```
+
+Live API smoke test, when the service is running:
+
+```bash
+python -m hapa_lore_node.self_test
+```
+
+The self-test creates a real lore entry through the API, so run it only when that side effect is acceptable.
+
+## Licensing and attribution
+
+Project-level license: MIT under Hapa.ai / Calder Wong. See `LICENSE`.
+
+Bananas attribution option: contributors may opt into Bananas work-contribution tracking for attribution. Bananas is an attribution/accounting layer, not an additional license restriction. Contributions remain under the project license unless a separate written agreement says otherwise.
+
+## Support and related context
+
+- Global wiki node page: `/Users/calderwong/Desktop/Hapa_Worldbuilding_Wiki/Nodes/Existing/hapa-lore-node.md`
+- Overwatch node registry reference, when present: `/Users/calderwong/Desktop/.Overwatch/nodes/MAC_HAPA_LORE_NODE.md`
+- Related Hapa concepts: `[[Canon/Living Canon Map]]`, `[[Systems/Phamiliars Field Guide]]`, `[[Operations/Overwatch Node Registry and Status Board]]`
