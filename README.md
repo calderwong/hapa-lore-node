@@ -140,3 +140,11 @@ Bananas attribution option: contributors may opt into Bananas work-contribution 
 - Global wiki node page: `/Users/calderwong/Desktop/Hapa_Worldbuilding_Wiki/Nodes/Existing/hapa-lore-node.md`
 - Overwatch node registry reference, when present: `/Users/calderwong/Desktop/.Overwatch/nodes/MAC_HAPA_LORE_NODE.md`
 - Related Hapa concepts: `[[Canon/Living Canon Map]]`, `[[Systems/Phamiliars Field Guide]]`, `[[Operations/Overwatch Node Registry and Status Board]]`
+
+<!-- HAPA-README-SCREENSHOT-2026-05-22 -->
+
+## Screenshot
+
+![hapa-lore-node UI screenshot](docs/assets/screenshots/readme-hapa-lore-node.png)
+
+Hapa Lore Node chronicle timeline UI.
