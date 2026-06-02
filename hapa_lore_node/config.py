@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     HAPA_LORE_NODE_DB_PATH: Path = Path("./data/lore/lore.db")
     
     # Overwatch Settings
-    HAPA_OVERWATCH_ROOT: Path = Path(os.environ.get("HAPA_OVERWATCH_ROOT", "/Users/calderwong/Desktop/.Overwatch"))
+    HAPA_OVERWATCH_ROOT: Path = Path(os.environ.get("HAPA_OVERWATCH_ROOT", Path.home() / "Desktop" / ".Overwatch"))
 
     class Config:
         env_prefix = "HAPA_LORE_"

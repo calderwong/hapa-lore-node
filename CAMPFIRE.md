@@ -20,7 +20,7 @@
 - Project-level license is MIT under Hapa.ai / Calder Wong.
 - Bananas attribution option: contributors may opt into Bananas work-contribution tracking for attribution; this is not an extra license restriction.
 - Global wiki anchor: `[[Nodes/Existing/hapa-lore-node]]`.
-- Provenance path: `/Users/calderwong/Desktop/hapa-lore-node`.
+- Provenance path: `${HAPA_WORKSPACE_ROOT:-~/Desktop}/hapa-lore-node`.
 
 ## Route
 

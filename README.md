@@ -2,7 +2,7 @@
 
 Hapa Lore Node is a local-first lore, canon, and memory service for the Hapa.ai ecosystem. It stores human-readable Markdown lore files and mirrors them into a SQLite-backed FastAPI API for search, retrieval, and new lore capture.
 
-This repository is part of the local Hapa node workspace at `/Users/calderwong/Desktop/hapa-lore-node`. The global wiki page for this node is `[[Nodes/Existing/hapa-lore-node]]` in `/Users/calderwong/Desktop/Hapa_Worldbuilding_Wiki`.
+This repository is part of the local Hapa node workspace at `${HAPA_WORKSPACE_ROOT:-~/Desktop}/hapa-lore-node`. The global wiki page for this node is `[[Nodes/Existing/hapa-lore-node]]` in `${HAPA_WORKSPACE_ROOT:-~/Desktop}/Hapa_Worldbuilding_Wiki`.
 
 ## Verified repository facts
 
@@ -18,7 +18,7 @@ Verified by source inspection on 2026-05-21:
 - Auth: bearer token for `/v1/*` endpoints. Token priority is `HAPA_LORE_NODE_TOKEN`, then `.node_token`, then generated `.node_token` with mode `600`.
 - Public endpoints: `GET /`, `GET /health`.
 - Authenticated endpoints: `GET /v1/capabilities`, `POST /v1/lore`, `GET /v1/lore/search`, `GET /v1/lore/{entry_id}`.
-- Dependencies listed in `requirements.txt`: FastAPI, Uvicorn, Pydantic, pydantic-settings, PyYAML, httpx, python-multipart. Note: `sqlite3` is listed there but is a Python standard-library module, not a pip package.
+- Dependencies listed in `requirements.txt`: FastAPI, Uvicorn, Pydantic, pydantic-settings, PyYAML, httpx, and python-multipart. SQLite support comes from Python's standard library.
 
 ## Inferred Hapa role
 
@@ -56,8 +56,6 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m hapa_lore_node
 ```
-
-If `pip install -r requirements.txt` fails on `sqlite3`, remove or skip that line locally; SQLite support ships with Python.
 
 The service defaults to `http://127.0.0.1:8734`. It intentionally forces loopback unless `HAPA_LORE_NODE_ALLOW_NON_LOOPBACK=true` is set.
 
@@ -109,6 +107,7 @@ Markdown files are the human-readable archive. SQLite is the query/runtime index
 
 - Do not commit `.node_token`.
 - Do not commit generated SQLite databases unless a task explicitly asks for a fixture.
+- Keep private drafts, generated exports, and heavyweight media in `$HAPA_VAULT_ROOT` or a companion archive; represent them in this repo with placeholder paths, small Markdown records, or pointer manifests.
 - Preserve third-party license notices from dependencies and copied assets.
 - Link significant repo-level or ecosystem changes back to the global wiki page: `[[Nodes/Existing/hapa-lore-node]]`.
 
@@ -137,8 +136,8 @@ Bananas attribution option: contributors may opt into Bananas work-contribution 
 
 ## Support and related context
 
-- Global wiki node page: `/Users/calderwong/Desktop/Hapa_Worldbuilding_Wiki/Nodes/Existing/hapa-lore-node.md`
-- Overwatch node registry reference, when present: `/Users/calderwong/Desktop/.Overwatch/nodes/MAC_HAPA_LORE_NODE.md`
+- Global wiki node page: `${HAPA_WORKSPACE_ROOT:-~/Desktop}/Hapa_Worldbuilding_Wiki/Nodes/Existing/hapa-lore-node.md`
+- Overwatch node registry reference, when present: `${HAPA_WORKSPACE_ROOT:-~/Desktop}/.Overwatch/nodes/MAC_HAPA_LORE_NODE.md`
 - Related Hapa concepts: `[[Canon/Living Canon Map]]`, `[[Systems/Phamiliars Field Guide]]`, `[[Operations/Overwatch Node Registry and Status Board]]`
 
 <!-- HAPA-README-SCREENSHOT-2026-05-22 -->
@@ -161,7 +160,7 @@ Central chronicle for daily Hapa progress, lore entries, wisdom nuggets, and sea
 ### Current status
 
 - Status: **active lore service**.
-- Local source root: `/Users/calderwong/Desktop/hapa-lore-node`.
+- Local source root: `${HAPA_WORKSPACE_ROOT:-~/Desktop}/hapa-lore-node`.
 - This README is intended to be useful to both human operators and future agents: it should explain what the node is for, what it consumes, what it emits, how it connects to other Hapa nodes, and what should stay out of git.
 
 ### Inputs
@@ -181,15 +180,15 @@ Central chronicle for daily Hapa progress, lore entries, wisdom nuggets, and sea
 
 ### Related Hapa nodes
 
-- [Hapa AG / Dev Proto](file:///Users/calderwong/Desktop/hapa-dev-proto) — Primary local-first app; many nodes feed it cards, assets, chat, debug, or projection data.
-- [Hapa Worldbuilding Wiki](file:///Users/calderwong/Desktop/Hapa_Worldbuilding_Wiki) — Canonical Markdown graph for lore, nodes, names, cards, systems, and provenance.
-- [Overwatch](file:///Users/calderwong/Desktop/.Overwatch) — Operations map: inventory, source index, task inbox, protocols, and runbooks.
-- [Hapa Telemetry Node](file:///Users/calderwong/Desktop/hapa-telemetry-node) — Discovery/monitoring hub for node health, capabilities, launchers, and relationships.
-- [Hapa Keys Node](file:///Users/calderwong/Desktop/hapa-keys-node) — Local key vault used by authenticated nodes and tools.
-- [Hapa Anvil Node](file:///Users/calderwong/Desktop/hapa-anvil-node) — Card standardization/evaluation/forge node for turning raw card ideas into usable artifacts.
-- [Hapa Janus World Node](file:///Users/calderwong/Desktop/hapa-janus-world-node) — World-state truth kernel and event tape for Janus/desktop simulation work.
-- [Hapa MLX Station](file:///Users/calderwong/hapa-mlx-station) — Apple Silicon media-generation station that produces visual/audio assets for cards, wiki, and production runs.
-- [Hapa Lance Node](file:///Users/calderwong/Desktop/hapa-lance-node) — Local indexing/projection layer for cards, wiki chunks, embeddings, and multimodal records.
+- Hapa AG / Dev Proto (`${HAPA_WORKSPACE_ROOT:-~/Desktop}/hapa-dev-proto`) — Primary local-first app; many nodes feed it cards, assets, chat, debug, or projection data.
+- Hapa Worldbuilding Wiki (`${HAPA_WORKSPACE_ROOT:-~/Desktop}/Hapa_Worldbuilding_Wiki`) — Canonical Markdown graph for lore, nodes, names, cards, systems, and provenance.
+- Overwatch (`${HAPA_WORKSPACE_ROOT:-~/Desktop}/.Overwatch`) — Operations map: inventory, source index, task inbox, protocols, and runbooks.
+- Hapa Telemetry Node (`${HAPA_WORKSPACE_ROOT:-~/Desktop}/hapa-telemetry-node`) — Discovery/monitoring hub for node health, capabilities, launchers, and relationships.
+- Hapa Keys Node (`${HAPA_WORKSPACE_ROOT:-~/Desktop}/hapa-keys-node`) — Local key vault used by authenticated nodes and tools.
+- Hapa Anvil Node (`${HAPA_WORKSPACE_ROOT:-~/Desktop}/hapa-anvil-node`) — Card standardization/evaluation/forge node for turning raw card ideas into usable artifacts.
+- Hapa Janus World Node (`${HAPA_WORKSPACE_ROOT:-~/Desktop}/hapa-janus-world-node`) — World-state truth kernel and event tape for Janus/desktop simulation work.
+- Hapa MLX Station (`${HAPA_HOME:-~}/hapa-mlx-station`) — Apple Silicon media-generation station that produces visual/audio assets for cards, wiki, and production runs.
+- Hapa Lance Node (`${HAPA_WORKSPACE_ROOT:-~/Desktop}/hapa-lance-node`) — Local indexing/projection layer for cards, wiki chunks, embeddings, and multimodal records.
 
 ### Operating contract
 
