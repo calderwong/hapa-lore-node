@@ -220,3 +220,8 @@ Central chronicle for daily Hapa progress, lore entries, wisdom nuggets, and sea
 
 [Open the Hapa Node Atlas demo](https://calderwong.github.io/hapa-node-atlas/)
 <!-- HAPA_NODE_ATLAS_DEMO:END -->
+
+## Interface and Card Plane
+
+- [Interface contract](docs/INTERFACES.md)
+- [Overwind Card Plane](docs/OVERWIND_CARD_PLANE.md)
