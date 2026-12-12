@@ -1,5 +1,7 @@
 # Hapa Lore Node
 
+[Interface coverage and verification](docs/FEATURE_PARITY.md)
+
 Hapa Lore Node is a local-first lore, canon, and memory service for the Hapa.ai ecosystem. It stores human-readable Markdown lore files and mirrors them into a SQLite-backed FastAPI API for search, retrieval, and new lore capture.
 
 This repository is part of the local Hapa node workspace at `${HAPA_WORKSPACE_ROOT:-~/Desktop}/hapa-lore-node`. The global wiki page for this node is `[[Nodes/Existing/hapa-lore-node]]` in `${HAPA_WORKSPACE_ROOT:-~/Desktop}/Hapa_Worldbuilding_Wiki`.
