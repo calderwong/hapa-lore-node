@@ -11,7 +11,9 @@ def main():
     if not settings.HAPA_LORE_NODE_ALLOW_NON_LOOPBACK and host != "127.0.0.1":
         host = "127.0.0.1"
         
-    uvicorn.run("hapa_lore_node.app:app", host=host, port=port, reload=False)
+    from .app import app
+    app.state.lore_ui_bind = (host, port)
+    uvicorn.run(app, host=host, port=port, reload=False, proxy_headers=False)
 
 if __name__ == "__main__":
     main()

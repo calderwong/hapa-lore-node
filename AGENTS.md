@@ -28,6 +28,8 @@ Universal Hapa Card Plane v1 is released. Lore owns Markdown/SQLite Bardic Recor
 ## Safe Edit Boundaries
 
 - Keep the service loopback-first and bearer-token gated for `/v1/*`.
+- Keep Lore Forge on the separate `/ui` session routes. Require launcher bind evidence, exact origin checks and browser intent. Never expose API tokens to the browser.
+- Preserve the single typed pre-dispatch retry and text-only rendering in `web/lore*.js`. See [the interface contract](docs/INTERFACES.md).
 - Do not commit `.node_token`, `.env`, generated SQLite databases, WAL/SHM sidecars, private lore drafts, or accidental local logs.
 - Preserve YAML frontmatter, entry IDs, timestamps, authors, tags, and source links in lore Markdown.
 - The live self-test creates a lore entry; run it only when that side effect is intended.
@@ -54,6 +56,8 @@ Universal Hapa Card Plane v1 is released. Lore owns Markdown/SQLite Bardic Recor
 ```bash
 python -m compileall hapa_lore_node
 python -m hapa_lore_node.cli --help
+python -B -m unittest discover -s tests -p 'test_browser.py'
+node --test tests/lore-session.test.cjs
 ```
 
 Run `python -m hapa_lore_node.self_test` only when creating a real test lore entry is acceptable.

@@ -1,4 +1,4 @@
-import os
+from html import escape
 import logging
 import yaml
 from datetime import datetime
@@ -6,9 +6,10 @@ from pathlib import Path
 from contextlib import asynccontextmanager
 from typing import List, Dict, Any, Optional
 
-from fastapi import FastAPI, Depends, HTTPException, status
-from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, Depends, HTTPException, Request
+from fastapi.responses import HTMLResponse, Response
+
+from .browser import ApiCors, BrowserSessions
 
 from .config import load_settings
 from .auth import TokenAuth
@@ -82,23 +83,56 @@ async def ingest_local_lore():
 app = FastAPI(
     title="Hapa Lore Node",
     version="1.0.0",
+    docs_url=None, redoc_url=None,
     lifespan=lifespan
 )
 
 app.add_middleware(
-    CORSMiddleware,
+    ApiCors,
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+sessions = BrowserSessions()
+app.post("/ui/session", include_in_schema=False)(sessions.start)
+ROOT = Path(__file__).resolve().parent.parent
+
+
 # Public endpoints
 @app.get("/", response_class=HTMLResponse)
 async def root():
-    ui_path = Path(__file__).parent.parent / "web" / "index.html"
+    ui_path = ROOT / "web" / "index.html"
     if ui_path.exists():
-        return ui_path.read_text()
+        return HTMLResponse(ui_path.read_text(), headers={
+            "Cache-Control": "no-store",
+            "Referrer-Policy": "no-referrer",
+            # Only the existing, fixed Kanban link needs an inline script.
+            "Content-Security-Policy": (
+                "default-src 'none'; script-src 'self' 'sha256-F7V5SE/nT6tg7THMlfHDugA14ETSPvP7fq0q2crDuPg='; "
+                "style-src 'unsafe-inline'; connect-src 'self'; "
+                "frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+            ),
+        })
     return "<h1>Hapa Lore Node</h1><p>UI not found. Check web/index.html</p>"
+
+
+@app.get("/lore-session.js", include_in_schema=False)
+@app.get("/lore.js", include_in_schema=False)
+async def browser_script(request: Request):
+    path = ROOT / "web" / request.scope["route"].path.lstrip("/")
+    return Response(path.read_text(), media_type="text/javascript",
+                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/docs", include_in_schema=False)
+@app.get("/redoc", include_in_schema=False)
+async def docs():
+    # A third-party script on this origin could act as the local UI.
+    contract = escape((ROOT / "docs" / "INTERFACES.md").read_text())
+    return HTMLResponse('<title>Lore Node interfaces</title><a href="/openapi.json">OpenAPI</a>'
+                        f'<pre>{contract}</pre>', headers={"Content-Security-Policy": "default-src 'none'"})
+
 
 @app.get("/health")
 async def health():
@@ -126,6 +160,8 @@ async def capabilities():
         }
     }
 
+@app.post("/ui/lore", response_model=LoreEntry, dependencies=[Depends(sessions.require)],
+          include_in_schema=False)
 @app.post("/v1/lore", response_model=LoreEntry, dependencies=[Depends(auth.verify_token)])
 async def create_lore(entry_data: LoreCreate):
     entry_id = f"LORE-{datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')}"
@@ -166,6 +202,8 @@ async def create_lore(entry_data: LoreCreate):
         
     return entry
 
+@app.get("/ui/lore/search", response_model=List[LoreEntry], dependencies=[Depends(sessions.require)],
+          include_in_schema=False)
 @app.get("/v1/lore/search", response_model=List[LoreEntry], dependencies=[Depends(auth.verify_token)])
 async def search_lore(
     q: Optional[str] = None,

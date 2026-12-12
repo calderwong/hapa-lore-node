@@ -1,10 +1,18 @@
 # Lore Forge interfaces
 
-Use `python -m hapa_lore_node.cli` for the [CLI](../hapa_lore_node/cli.py). The [Forge UI](../web/index.html) accepts a token through Connect and retains it in browser local storage. Use a trusted local profile. Automatic first-party session setup remains a gap. The [service](../hapa_lore_node/app.py) stores local lore independently of [Overwind delivery](../docs/OVERWIND_CARD_PLANE.md).
+[The interface matrix](INTERFACES.md) maps the browser, API and CLI to the
+same record and search implementations. The [browser](../web/index.html)
+opens a bounded session through the owner launcher. It never needs an
+operator token. [Programmatic clients](../hapa_lore_node/cli.py) keep bearer
+authorization. Lore storage and [Overwind delivery](OVERWIND_CARD_PLANE.md)
+remain separate.
 
 | Capability | API | CLI | UI | Data source | Auth | Verification | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Connect | `GET /health`, `GET /v1/capabilities` | `health`, no dedicated capabilities command | Connect | Running node and capability list | Public health, bearer for capabilities | Confirm service health and protected access separately. | partial |
-| Find entries | `GET /v1/lore/search` | `query` with `--type` and `--limit` | Timeline, Wisdom and Canon | Local SQLite projection | Bearer | Match filters and limits first. Compare a known fixture title and entry ID. | partial |
-| Record an entry | `POST /v1/lore` | `record` with type, title and content | Record Lore | Markdown files and SQLite | Bearer plus write authority | In isolated storage, check one synthetic record against both its file and the query result. Check any downstream acknowledgement separately. | partial |
-| Read one entry | `GET /v1/lore/{entry_id}` | No direct lookup command | Timeline lists search results | Local entry record | Bearer | Use an ID from search and compare its type, title and author with the detail response. | partial |
+| Health | GET /health | health | No health control | Service clock | Public | Offline HTTP test | Implemented |
+| Metadata | GET /v1/capabilities | No command | No control | Runtime config | Bearer | Offline HTTP test | API only |
+| Browser access | POST /ui/session | No command | Automatic on load | Process memory | Local origin and intent | HTTP and JS tests | Local launcher only |
+| Record | POST /v1/lore | record | New lore via POST /ui/lore | Shared SQLite and Markdown writer | Bearer for API or UI session for browser | Temporary record and readback | Implemented |
+| Search | GET /v1/lore/search | query | GET /ui/lore/search | SQLite projection | Bearer for API or UI session for browser | Temporary search | UI filters the latest 50 results in the selected view |
+| Detail | GET /v1/lore/{entry_id} | No command | Opens a loaded result | SQLite or loaded entry | Bearer for API or UI session for search | Temporary API readback | UI has no direct ID lookup |
+

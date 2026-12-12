@@ -8,7 +8,7 @@ This repository is part of the local Hapa node workspace at `${HAPA_WORKSPACE_RO
 
 ## Verified repository facts
 
-Verified by source inspection on 2026-05-21:
+Original source review on 2026-05-21. Browser session contract revised on 2026-12-11.
 
 - Runtime: Python FastAPI service in `hapa_lore_node/app.py`.
 - CLI: HTTP client in `hapa_lore_node/cli.py`.
@@ -34,6 +34,7 @@ Use it when a change, decision, or narrative pattern needs durable provenance ra
 hapa_lore_node/
   app.py          FastAPI app, API routes, local Markdown ingestion
   auth.py         bearer-token loading/generation
+  browser.py      first-party browser session checks and expiry
   cli.py          HTTP CLI for health, record, and query
   config.py       pydantic-settings defaults
   database.py     SQLite persistence and FTS/LIKE search
@@ -42,6 +43,8 @@ hapa_lore_node/
   __main__.py     uvicorn launcher
 web/
   index.html      browser UI for timeline/search/recording
+  lore.js         view controls and text-only lore rendering
+  lore-session.js session establishment and bounded recovery
 data/lore/
   daily/          daily progress Markdown records
   entries/        canon/reflection/wisdom Markdown records
@@ -60,6 +63,25 @@ python -m hapa_lore_node
 ```
 
 The service defaults to `http://127.0.0.1:8734`. It intentionally forces loopback unless `HAPA_LORE_NODE_ALLOW_NON_LOOPBACK=true` is set.
+
+## Lore Forge browser access
+
+Open `http://127.0.0.1:8734/` after starting the owner launcher above. The
+timeline opens automatically. A same-origin session lasts up to 30 minutes
+and ends on process restart. Keep cookies enabled and use the literal
+loopback address. No browser token entry is needed. The page removes the
+obsolete local storage key without reading it. Clear that key separately
+in any old browser profile or origin that never opens the updated UI.
+
+The session permits archive search and recording. Its trust boundary is
+the local machine. Other local software can make local HTTP requests.
+Wildcard, remote, proxy and unknown listener configurations cannot establish
+a browser session. API and CLI access continues to require a bearer for
+`/v1/*`. See [the interface contract](docs/INTERFACES.md) for exact checks.
+
+If a save is unconfirmed, check the timeline before submitting again.
+The draft stays in the open page. Closing or refreshing the page loses
+the unsaved draft. The UI never automatically retries ambiguous writes.
 
 ## CLI usage
 
@@ -87,6 +109,7 @@ Public:
 
 - `GET /` — returns `web/index.html` if present.
 - `GET /health` — returns status, service name, and timestamp.
+- `GET /docs` and `GET /redoc` — local interface reference with a link to `/openapi.json`. Both use a static reader to avoid running third-party scripts on the UI origin.
 
 Bearer-token protected:
 
@@ -115,11 +138,13 @@ Markdown files are the human-readable archive. SQLite is the query/runtime index
 
 ## Verification
 
-Cheap checks used for this documentation sweep:
+Offline checks use the Python dependencies above and Node.js 18+ for the browser request tests. Only synthetic entries in temporary storage are written.
 
 ```bash
 python -m compileall hapa_lore_node
 python -m hapa_lore_node.cli --help
+python -B -m unittest discover -s tests -p 'test_browser.py'
+node --test tests/lore-session.test.cjs
 ```
 
 Live API smoke test, when the service is running:
